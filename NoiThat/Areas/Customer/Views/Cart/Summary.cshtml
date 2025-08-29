@@ -1,0 +1,122 @@
+﻿@model ShoppingCartVM
+
+<form method="post">
+    <div class="container my-5">
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+
+            <div class="card-header text-white py-4 px-4"
+                 style="background: linear-gradient(135deg, #6a11cb, #2575fc);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="m-0"><i class="bi bi-basket3"></i> Order Summary</h5>
+                    <a asp-action="Index" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-90deg-down"></i> Back to Cart</a>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-12 col-lg-6 mb-4">
+                        <h5 class="text-primary mb-3"><i class="bi bi-box-seam-fill"></i> Shipping Details</h5>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Name</label>
+                                <input asp-for="OrderHeader.Name" class="form-control shadow-sm" />
+                                <span asp-validation-for="OrderHeader.Name" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input asp-for="OrderHeader.PhoneNumber" class="form-control shadow-sm" />
+                                <span asp-validation-for="OrderHeader.PhoneNumber" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">Postal Code</label>
+                                <input asp-for="OrderHeader.PostalCode" class="form-control shadow-sm" />
+                                <span asp-validation-for="OrderHeader.PostalCode" class="text-danger"></span>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Street Address</label>
+                                <input asp-for="OrderHeader.StreetAddress" class="form-control shadow-sm" />
+                                <span asp-validation-for="OrderHeader.StreetAddress" class="text-danger"></span>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">City</label>
+                                <input asp-for="OrderHeader.City" class="form-control shadow-sm" />
+                                <span asp-validation-for="OrderHeader.City" class="text-danger"></span>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">State</label>
+                                <input asp-for="OrderHeader.State" class="form-control shadow-sm" />
+                                <span asp-validation-for="OrderHeader.State" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-6">
+                        <h5 class="text-primary mb-3"><i class="bi bi-card-list"></i> Your Order</h5>
+                        <ul class="list-group shadow-sm rounded-3">
+                            @foreach (var details in Model.ShoppingCartList)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center order-item">
+                                    <div>
+                                        <h6 class="mb-1">@details.Product.Title</h6>
+                                        <small class="text-muted">Quantity: @details.Count</small>
+                                    </div>
+                                    <span class="fw-bold">@((details.Price * details.Count).ToString("c"))</span>
+                                </li>
+                            }
+
+                            <li class="list-group-item d-flex justify-content-between bg-light fw-bold">
+                                <span>Total (USD)</span>
+                                <span class="text-primary">@Model.OrderHeader.OrderTotal.ToString("c")</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-white py-3 px-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+                    <p class="mb-2 mb-md-0 text-muted">
+                        <i class="bi bi-calendar"></i> Estimate Arrival:
+                        <span class="fw-semibold">@DateTime.Now.AddDays(7).ToShortDateString()</span> -
+                        <span class="fw-semibold">@DateTime.Now.AddDays(14).ToShortDateString()</span>
+                    </p>
+                    <button type="submit" class="btn btn-lg btn-gradient px-4 shadow-sm">
+                        <i class="bi bi-clipboard-check mr-2"></i> Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<style>
+    .btn-gradient {
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+        color: #fff;
+        border: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-gradient:hover {
+            transform: scale(1.05);
+            box-shadow: 0px 6px 20px rgba(37, 117, 252, 0.4);
+        }
+
+    .order-item {
+        transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+        .order-item:hover {
+            transform: translateX(5px);
+            background-color: #f8f9fa;
+        }
+
+    input.form-control {
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        input.form-control:focus {
+            border-color: #2575fc;
+            box-shadow: 0 0 8px rgba(37, 117, 252, 0.3);
+        }
+</style>

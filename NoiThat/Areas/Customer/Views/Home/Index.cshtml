@@ -1,0 +1,248 @@
+﻿@model IEnumerable<Product>
+<div id="mainBannerCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="/images/CaRousel-L-1.jpg" class="d-block w-100 rounded shadow" alt="Banner 1">
+        </div>
+        <div class="carousel-item">
+            <img src="/images/CaRouSel-L-2.png" class="d-block w-100 rounded shadow" alt="Banner 2">
+        </div>
+        <div class="carousel-item">
+            <img src="/images/Carousel-L-3.png" class="d-block w-100 rounded shadow" alt="Banner 3">
+        </div>
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#mainBannerCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#mainBannerCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#mainBannerCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#mainBannerCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#mainBannerCarousel" data-bs-slide-to="2"></button>
+    </div>
+</div>
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-4 mb-2">
+            <select id="categoryFilter" class="form-select rounded-3 shadow-sm">
+                <option value="">All Categories</option>
+                @foreach (var category in ViewBag.Categories)
+                {
+                    <option value="@category.Id">@category.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-3 col-md-4 mb-2">
+            <select id="sortFilter" class="form-select rounded-3 shadow-sm">
+                <option value="default">Sort by</option>
+                <option value="priceLowHigh">Price: Low to High</option>
+                <option value="priceHighLow">Price: High to Low</option>
+                <option value="titleAZ">Title: A → Z</option>
+                <option value="titleZA">Title: Z → A</option>
+            </select>
+        </div>
+        <div class="col-lg-6 col-md-4 mb-2">
+            <input type="text" id="searchBox" class="form-control rounded-3 shadow-sm"
+                   placeholder=" Search product..." />
+        </div>
+    </div>
+
+    <div class="row g-4 pb-4" id="productGrid">
+        @foreach (var product in Model)
+        {
+            <div class="col-lg-3 col-sm-6 product-item"
+                 data-category="@product.Category.Id"
+                 data-price="@product.Price"
+                 data-title="@product.Title.ToLower()">
+                <div class="card product-card shadow-sm border-0 h-100 rounded-4 overflow-hidden">
+                    <div class="product-img-wrapper">
+                        @if (product.ProductImages != null && product.ProductImages.Count() > 0)
+                        {
+                            <img src="@product.ProductImages.FirstOrDefault().ImageUrl" class="card-img-top product-img" />
+                        }
+                        else
+                        {
+                            <img src="~/images/Error_images.png" class="card-img-top product-img" />
+                        }
+                    </div>
+                    <div class="card-body text-center">
+                        <h5 class="fw-bold text-dark text-uppercase mb-2">@product.Title</h5>
+                        <p class="text-primary fw-semibold mb-2">@product.Category.Name</p>
+                        <p class="mb-1 text-muted">
+                            List Price:
+                            <span class="fw-semibold text-dark">@product.ListPrice.ToString("c")</span>
+                        </p>
+                        <p class="mb-3 text-muted">
+                            As Low As:
+                            <span class="fw-bold text-accent">@product.Price.ToString("c")</span>
+                        </p>
+                    </div>
+                    <div class="p-3">
+                        <a asp-action="Detail" asp-controller="Home" asp-route-productId="@product.Id"
+                           class="btn btn-gradient w-100 rounded-3 fw-bold btn-animate">
+                            <i class="bi bi-eye me-2"></i> Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<section class="container my-5">
+    <div class="row align-items-center">
+        <div class="col-md-6 mb-4 mb-md-0">
+            <img src="/images/hpage-1.jpg" alt="Sofa" class="img-fluid rounded shadow" />
+        </div>
+
+        <div class="col-md-3 text-center text-md-start mb-4 mb-md-0">
+            <h3 class="fw-bold">Không gian phòng khách</h3>
+            <p class="text-muted small">
+                Phòng khách là không gian chính của ngôi nhà, là nơi sum họp gia đình
+            </p>
+            <a href="#" class="btn btn-outline-dark btn-sm">MẪU THIẾT KẾ →</a>
+        </div>
+
+        <div class="col-md-3 text-center">
+            <img src="/images/hpage-2.jpg" alt="Hoa" class="img-fluid rounded shadow" />
+        </div>
+    </div>
+</section>
+
+<section class="container my-5">
+    <h2 class="text-center fw-bold mb-4">Inspiration Corner</h2>
+
+    <div id="inspirationCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner">
+
+            <div class="carousel-item active">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card border-0">
+                            <img src="/images/carousel-1.jpg" class="card-img-top" alt="Sofa demo">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold">
+                                    Top 5 Leather Sofas for Every Modern Living Space
+                                </h5>
+                                <p class="card-text text-muted small">
+                                    Leather sofas are always the top choice for living rooms thanks to their elegance, luxury, and durability [...]
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0">
+                            <img src="/images/carousel-2.jpg" class="card-img-top" alt="Gift demo">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold">
+                                    Gift Ideas for March 8 – Share Fragrance, Celebrate Women
+                                </h5>
+                                <p class="card-text text-muted small">
+                                    International Women’s Day on March 8 is a special occasion to honor beauty and women’s contributions [...]
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card border-0">
+                            <img src="/images/carousel-3.png" class="card-img-top" alt="Bedroom">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold">Tips for Creating a Cozy Bedroom</h5>
+                                <p class="card-text text-muted small">
+                                    A few simple ideas to make your bedroom warmer and more relaxing [...]
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0">
+                            <img src="/images/carousel-4.png" class="card-img-top" alt="Dining table">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold">5 Modern Dining Table Designs for Families</h5>
+                                <p class="card-text text-muted small">
+                                    A dining table is not only a place for meals but also a space for family bonding [...]
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#inspirationCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#inspirationCarousel" data-bs-slide-to="1"></button>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => { card.classList.add('show'); }, index * 150);
+            });
+
+            const categoryFilter = document.getElementById("categoryFilter");
+            const sortFilter = document.getElementById("sortFilter");
+            const searchBox = document.getElementById("searchBox");
+            const productItems = document.querySelectorAll(".product-item");
+            const grid = document.getElementById("productGrid");
+
+            function filterProducts() {
+                const category = categoryFilter.value;
+                const search = searchBox.value.toLowerCase();
+
+                productItems.forEach(item => {
+                    const matchCategory = !category || item.dataset.category === category;
+                    const matchSearch = !search || item.dataset.title.includes(search);
+
+                    if (matchCategory && matchSearch) {
+                        item.style.display = "block";
+                    } else {
+                        item.style.display = "none";
+                    }
+                });
+            }
+
+            function sortProducts() {
+                const sortValue = sortFilter.value;
+                const itemsArray = Array.from(productItems);
+
+                itemsArray.sort((a, b) => {
+                    let aPrice = parseFloat(a.dataset.price);
+                    let bPrice = parseFloat(b.dataset.price);
+                    let aTitle = a.dataset.title;
+                    let bTitle = b.dataset.title;
+
+                    switch (sortValue) {
+                        case "priceLowHigh": return aPrice - bPrice;
+                        case "priceHighLow": return bPrice - aPrice;
+                        case "titleAZ": return aTitle.localeCompare(bTitle);
+                        case "titleZA": return bTitle.localeCompare(aTitle);
+                        default: return 0;
+                    }
+                });
+
+                itemsArray.forEach(item => grid.appendChild(item));
+            }
+
+            categoryFilter.addEventListener("change", filterProducts);
+            searchBox.addEventListener("keyup", filterProducts);
+            sortFilter.addEventListener("change", sortProducts);
+        });
+    </script>
+}

@@ -1,0 +1,173 @@
+﻿@model ShoppingCart
+@{
+    ViewData["Title"] = Model?.Product?.Title ?? "Product Detail";
+}
+
+<form method="post">
+    <div class="card shadow-lg border-0 mt-4 rounded-4 overflow-hidden">
+        <div class="card-header text-white py-4"
+             style="background: linear-gradient(90deg, var(--primary), var(--accent));">
+            <div class="container-fluid px-0">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h1 class="h4 text-uppercase fw-bold mb-0">
+                        @Model.Product.Title
+                    </h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row g-4">
+                <div class="col-lg-5 text-center">
+                    @if (Model.Product.ProductImages != null && Model.Product.ProductImages.Count > 0)
+                    {
+                        <div id="productCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
+                            <div class="carousel-inner rounded-3 shadow-sm">
+                                @foreach (var imageWithIndex in Model.Product.ProductImages.Select((img, i) => new { img, i }))
+                                {
+                                    <div class="@(imageWithIndex.i == 0 ? "carousel-item active" : "carousel-item")">
+                                        <img src="@imageWithIndex.img.ImageUrl"
+                                             class="d-block w-100" alt="@Model.Product.Title">
+                                    </div>
+                                }
+                            </div>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon"></span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                                <span class="carousel-control-next-icon"></span>
+                            </button>
+                        </div>
+
+                        <div class="d-flex justify-content-center gap-2">
+                            @foreach (var thumb in Model.Product.ProductImages.Select((img, i) => new { img, i }))
+                            {
+                                <img src="@thumb.img.ImageUrl" data-bs-target="#productCarousel" data-bs-slide-to="@thumb.i"
+                                     class="rounded border"
+                                     style="height:60px; width:60px; object-fit:cover; cursor:pointer;"
+                                     alt="@Model.Product.Title thumbnail @thumb.i" />
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <img src="~/images/Error_images.png" class="img-fluid rounded shadow" alt="No image" />
+                    }
+                </div>
+
+                <div class="col-lg-7">
+                    <h2 class="h3 fw-bold mb-2">@Model.Product.Title</h2>
+
+                    <span class="badge px-3 py-2 mb-3"
+                          style="background: linear-gradient(135deg, var(--primary), var(--accent));">
+                        @Model.Product.Category.Name
+                    </span>
+
+                    <div class="mb-1 text-muted">ISBN: @Model.Product.ISBN</div>
+
+                    @{
+                        var hasList = Model.Product.ListPrice > 0 && Model.Product.ListPrice > Model.Product.Price;
+                        var discount = hasList ? (Model.Product.ListPrice - Model.Product.Price) / Model.Product.ListPrice * 100 : 0;
+                    }
+                    <div class="mb-3">
+                        @if (hasList)
+                        {
+                            <span class="text-muted text-decoration-line-through me-2">
+                                @Model.Product.ListPrice.ToString("c")
+                            </span>
+                        }
+                        <span class="h4 fw-bold text-accent">
+                            @Model.Product.Price.ToString("c")
+                        </span>
+                        @if (hasList)
+                        {
+                            <span class="badge bg-danger ms-2">
+                                -@discount.ToString("0")%
+                            </span>
+                        }
+                    </div>
+
+                    <table class="table table-bordered text-center align-middle w-75 mb-4 shadow-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1-50</td>
+                                <td class="fw-bold text-primary">@Model.Product.Price.ToString("c")</td>
+                            </tr>
+                            <tr>
+                                <td>51-100</td>
+                                <td class="fw-bold text-primary">@Model.Product.Price50.ToString("c")</td>
+                            </tr>
+                            <tr>
+                                <td>100+</td>
+                                <td class="fw-bold text-primary">@Model.Product.Price100.ToString("c")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="mb-3 text-secondary lh-lg">
+                        @Html.Raw(Model.Product.Description)
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3">
+                        <label class="me-2 fw-semibold">Quantity:</label>
+                        <input asp-for="@Model.Count" type="number" value="1" min="1"
+                               class="form-control w-25 text-center border-primary" />
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-gradient w-100 py-3 fw-bold fs-5 rounded-3">
+                        <i class="bi bi-cart-fill me-2"></i> Add to Cart
+                    </button>
+                    <a asp-action="Index" asp-controller="Home"
+                       class="btn btn-outline-secondary w-100 mt-3 rounded-3 hover-rise">
+                        <i class="bi bi-house-door"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<style>
+    :root {
+        --light: #EAE7DC;
+        --sand: #D8C3A5;
+        --gray: #8E8D8A;
+        --accent: #E98074;
+        --primary: #E85A4F;
+    }
+
+    .btn-gradient {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border: none;
+        color: var(--light);
+        transition: all .25s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    }
+
+        .btn-gradient:hover {
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(0,0,0,.22);
+            color: var(--sand);
+        }
+
+    .hover-rise {
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+        .hover-rise:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 .75rem 1.25rem rgba(0,0,0,.08);
+        }
+
+    .text-accent {
+        color: var(--accent);
+    }
+</style>

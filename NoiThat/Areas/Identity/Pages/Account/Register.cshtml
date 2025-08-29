@@ -1,0 +1,224 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="d-flex align-items-center justify-content-center" style="min-height:90vh;">
+    <div id="registerCard" class="card shadow-lg border-0 rounded-4 enter-anim" style="max-width: 850px; width:100%;">
+        <div class="card-header bg-primary bg-gradient text-white text-center rounded-top-4 py-4">
+            @if (User.IsInRole(SD.Role_Admin))
+            {
+                <h2 class="mb-0 fw-bold">Register - ADMIN PORTAL</h2>
+            }
+            else
+            {
+                <h2 class="mb-0 fw-bold">Register</h2>
+                <p class="mb-0 small text-white-50">Create your account to get started</p>
+            }
+        </div>
+
+        <div class="card-body p-5">
+            <form id="registerForm" class="row g-4" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <h5 class="text-center text-muted mb-4">Create a new account</h5>
+
+                <div asp-validation-summary="ModelOnly" class="text-danger text-center mb-3"></div>
+
+                <div class="form-floating col-md-12">
+                    <input asp-for="Input.Email" class="form-control rounded-3 focus-raise" autocomplete="username" placeholder="name@example.com" />
+                    <label asp-for="Input.Email" class="ms-2 text-muted">Email</label>
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating col-md-6">
+                    <input asp-for="Input.Name" class="form-control rounded-3 focus-raise" placeholder="" />
+                    <label asp-for="Input.Name" class="ms-2 text-muted">Name</label>
+                    <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                </div>
+                <div class="form-floating col-md-6">
+                    <input asp-for="Input.StreetAddress" class="form-control rounded-3 focus-raise" placeholder="" />
+                    <label asp-for="Input.StreetAddress" class="ms-2 text-muted">Street Address</label>
+                    <span asp-validation-for="Input.StreetAddress" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating col-md-6">
+                    <input asp-for="Input.Password" class="form-control rounded-3 focus-raise" autocomplete="new-password" placeholder="password" />
+                    <label asp-for="Input.Password" class="ms-2 text-muted">Password</label>
+                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                </div>
+                <div class="form-floating col-md-6">
+                    <input asp-for="Input.ConfirmPassword" class="form-control rounded-3 focus-raise" autocomplete="new-password" placeholder="password" />
+                    <label asp-for="Input.ConfirmPassword" class="ms-2 text-muted">Confirm Password</label>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                @if (User.IsInRole(SD.Role_Admin))
+                {
+                    <div class="form-floating col-md-6">
+                        <select asp-for="Input.Role" asp-items="@Model.Input.RoleList" class="form-select rounded-3 focus-raise">
+                            <option disabled selected>-- Select Role -- </option>
+                        </select>
+                        <label asp-for="Input.Role">Role</label>
+                    </div>
+                    <div class="form-floating col-md-6">
+                        <select asp-for="Input.CompanyId" style="display:none;" asp-items="@Model.Input.CompanyList" class="form-select rounded-3 focus-raise">
+                            <option disabled selected>-- Select Company -- </option>
+                        </select>
+                        <label asp-for="Input.CompanyId">Company</label>
+                    </div>
+                }
+
+                <div class="form-floating col-md-6">
+                    <input asp-for="Input.City" class="form-control rounded-3 focus-raise" placeholder="" />
+                    <label asp-for="Input.City" class="ms-2 text-muted">City</label>
+                    <span asp-validation-for="Input.City" class="text-danger small"></span>
+                </div>
+                <div class="form-floating col-md-6">
+                    <input asp-for="Input.State" class="form-control rounded-3 focus-raise" placeholder="" />
+                    <label asp-for="Input.State" class="ms-2 text-muted">State</label>
+                    <span asp-validation-for="Input.State" class="text-danger small"></span>
+                </div>
+                <div class="form-floating col-md-6">
+                    <input asp-for="Input.PostalCode" class="form-control rounded-3 focus-raise" placeholder="" />
+                    <label asp-for="Input.PostalCode" class="ms-2 text-muted">Postal Code</label>
+                    <span asp-validation-for="Input.PostalCode" class="text-danger small"></span>
+                </div>
+                <div class="form-floating col-md-6">
+                    <input asp-for="Input.PhoneNumber" class="form-control rounded-3 focus-raise" placeholder="" />
+                    <label asp-for="Input.PhoneNumber" class="ms-2 text-muted">Phone Number</label>
+                    <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <button id="register-submit" type="submit"
+                            class="btn btn-lg btn-primary fw-bold shadow-sm w-100 rounded-4 btn-animate">
+                        <i class="bi bi-person-plus-fill me-2"></i> Register
+                    </button>
+                </div>
+            </form>
+
+            @if (!User.IsInRole(SD.Role_Admin))
+            {
+                <div class="text-center mt-4">
+                    <p class="divider-text my-3">or</p>
+                    @if ((Model.ExternalLogins?.Count ?? 0) == 0)
+                    {
+                        <div class="alert alert-light small" role="alert">
+                            No external authentication services configured.
+                            <a href="https://go.microsoft.com/fwlink/?LinkID=532715" target="_blank">Learn more</a>.
+                        </div>
+                    }
+                    else
+                    {
+                        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                            <div class="d-grid gap-2">
+                                @foreach (var provider in Model.ExternalLogins!)
+                                {
+                                    <button type="submit" class="btn btn-outline-dark fw-bold hover-rise"
+                                            name="provider" value="@provider.Name">
+                                        <i class="bi bi-person-circle me-2"></i> Sign up with @provider.DisplayName
+                                    </button>
+                                }
+                            </div>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        window.addEventListener("load", function () {
+            var card = document.getElementById("registerCard");
+            if (card) { card.classList.add("is-ready"); }
+        });
+
+        $(document).ready(function () {
+            $('#Input_Role').change(function () {
+                var selection = $('#Input_Role option:selected').text();
+                if (selection === 'Company') {
+                    $('#Input_CompanyId').show();
+                } else {
+                    $('#Input_CompanyId').hide();
+                }
+            });
+        });
+    </script>
+
+    <style>
+        .enter-anim {
+            opacity: 0;
+            transform: translateY(24px) scale(.98);
+            transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1);
+        }
+
+            .enter-anim.is-ready {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+        .focus-raise {
+            transition: box-shadow .2s ease, transform .2s ease;
+        }
+
+            .focus-raise:focus {
+                box-shadow: 0 0 0 .25rem rgba(108,99,255,.25);
+                transform: translateY(-1px);
+            }
+
+        .btn-gradient {
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            border: none;
+            color: #fff;
+            transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+        }
+
+            .btn-gradient:hover {
+                filter: brightness(1.05);
+                box-shadow: 0 .75rem 1.5rem rgba(37,117,252,.25);
+                transform: translateY(-1px);
+            }
+
+        .tap-bounce:active {
+            transform: scale(.98);
+        }
+
+        .hover-rise {
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+            .hover-rise:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 .5rem 1rem rgba(0,0,0,.1);
+            }
+
+        .divider-text {
+            position: relative;
+            text-align: center;
+            font-size: .9rem;
+            color: #aaa;
+        }
+
+            .divider-text::before,
+            .divider-text::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                width: 40%;
+                height: 1px;
+                background: #ddd;
+            }
+
+            .divider-text::before {
+                left: 0;
+            }
+
+            .divider-text::after {
+                right: 0;
+            }
+    </style>
+}

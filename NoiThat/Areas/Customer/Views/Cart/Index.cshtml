@@ -1,0 +1,217 @@
+﻿@model ShoppingCartVM
+
+<form method="post">
+    <div class="card shadow border-0 cart-container fade-init">
+        <div class="card-header cart-header">
+            <div class="row px-4">
+                <div class="col-6">
+                    <h4 class="pt-2 fw-bold"> Shopping Cart</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body my-4 bg-light-custom">
+            <div class="row mb-3 pb-3">
+                <div class="col-md-2 offset-md-1 mb-3">
+                    <a asp-area="Customer" asp-action="Index" asp-controller="Home"
+                       class="btn btn-outline-secondary-custom btn-sm hover-scale">
+                        <i class="bi bi-arrow-left"></i> Continue Shopping
+                    </a>
+                </div>
+                <div class="col-md-10 offset-md-1">
+                    @foreach (var item in Model.ShoppingCartList)
+                    {
+                        <div class="row cart-item border-bottom pb-3 mb-3 slide-init">
+                            <div class="d-none d-lg-block col-lg-2 text-center py-2">
+                                @if (item.Product.ProductImages != null && item.Product.ProductImages.Count() > 0)
+                                {
+                                    <img src="@item.Product.ProductImages.FirstOrDefault().ImageUrl"
+                                         class="cart-img rounded shadow-sm" />
+                                }
+                                else
+                                {
+                                    <img src="~/images/Error_images.png" class="cart-img rounded shadow-sm" />
+                                }
+                            </div>
+                            <div class="col-12 col-lg-6 pt-md-3">
+                                <h5 class="fw-bold text-primary-custom">@item.Product.Title</h5>
+                                <p class="text-muted"><small>@Html.Raw(item.Product.Description)</small></p>
+                            </div>
+                            <div class="col-12 col-lg-4 text-center row">
+                                <div class="col-5 text-md-right pt-3">
+                                    <h6 class="fw-semibold text-dark">
+                                        @item.Product.Price.ToString("c")
+                                        <span class="text-muted">&times;</span> @item.Count
+                                    </h6>
+                                </div>
+                                <div class="col-5 pt-2">
+                                    <div class="btn-group w-100" role="group">
+                                        <a asp-action="plus" asp-route-cartId="@item.Id"
+                                           class="btn btn-accent hover-scale">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </a>
+                                        <a asp-action="minus" asp-route-cartId="@item.Id"
+                                           class="btn btn-accent hover-scale">
+                                            <i class="bi bi-dash-lg"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="col-2 text-end pt-2">
+                                    <a asp-action="remove" asp-route-cartId="@item.Id"
+                                       class="btn btn-danger-custom hover-scale">
+                                        <i class="bi bi-trash3-fill"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card-footer bg-white border-0 text-center">
+                <ul class="list-group mb-4 shadow-sm rounded">
+                    <li class="list-group-item d-flex justify-content-between align-items-center ">
+                        <h5 class="text-dark fw-semibold">Total (USD)</h5>
+                        <h4 class="fw-bold text-accent">@Model.OrderHeader.OrderTotal.ToString("c")</h4>
+                    </li>
+                </ul>
+                <a asp-action="Summary" asp-controller="Cart"
+                   class="btn btn-primary-custom btn-lg fw-bold w-50 hover-scale">
+                    Checkout
+                </a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<style>
+    :root {
+        --color-bg: #EAE7DC;
+        --color-secondary: #D8C3A5;
+        --color-muted: #8E8D8A;
+        --color-accent: #E98074;
+        --color-primary: #E85A4F;
+    }
+
+    body {
+        background-color: var(--color-bg);
+    }
+
+    .cart-container {
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .cart-header {
+        background: linear-gradient(45deg, var(--color-primary), var(--color-accent));
+        color: white;
+        font-weight: bold;
+    }
+
+    .cart-img {
+        width: 100%;
+        max-height: 120px;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+
+        .cart-img:hover {
+            transform: scale(1.05);
+        }
+
+    .btn-outline-secondary-custom {
+        border-color: var(--color-muted);
+        color: var(--color-muted);
+    }
+
+        .btn-outline-secondary-custom:hover {
+            background: var(--color-secondary);
+            color: white;
+        }
+
+    .btn-accent {
+        background-color: var(--color-accent);
+        color: white;
+        border: none;
+    }
+
+        .btn-accent:hover {
+            background-color: var(--color-primary);
+        }
+
+    .btn-danger-custom {
+        background-color: var(--color-primary);
+        color: white;
+        border: none;
+    }
+
+        .btn-danger-custom:hover {
+            background-color: #c93d32;
+        }
+
+    .btn-primary-custom {
+        background: linear-gradient(45deg, var(--color-accent), var(--color-primary));
+        border: none;
+        color: white;
+    }
+
+    .text-primary-custom {
+        color: var(--color-primary);
+    }
+
+    .text-accent {
+        color: var(--color-accent);
+    }
+
+    .bg-light-custom {
+        background-color: var(--color-bg);
+    }
+
+    .bg-secondary-light {
+        background-color: var(--color-secondary);
+    }
+
+    .fade-init {
+        opacity: 0;
+        transform: translateY(15px);
+        transition: all 0.6s ease;
+    }
+
+    .fade-show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .slide-init {
+        opacity: 0;
+        transform: translateX(-15px);
+        transition: all 0.5s ease;
+    }
+
+    .slide-show {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .hover-scale {
+        transition: transform 0.2s ease;
+    }
+
+        .hover-scale:hover {
+            transform: scale(1.08);
+        }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const container = document.querySelector(".fade-init");
+        if (container) {
+            setTimeout(() => container.classList.add("fade-show"), 100);
+        }
+
+        const items = document.querySelectorAll(".slide-init");
+        items.forEach((item, index) => {
+            setTimeout(() => item.classList.add("slide-show"), 150 * index);
+        });
+    });
+</script>
